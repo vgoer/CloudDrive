@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  DEPT_ADMIN
+  USER
+}
+
+enum FileStatus {
+  UPLOADING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String
+  avatarUrl    String?  @map("avatar_url")
+  role         Role     @default(USER)
+  department   String?
+  quotaBytes   BigInt   @default(10737418240) @map("quota_bytes")
+  usedBytes    BigInt   @default(0) @map("used_bytes")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  files  File[]
+  shares Share[]
+
+  @@map("users")
+}
+
+model File {
+  id           String     @id @default(uuid())
+  name         String
+  originalName String     @map("original_name")
+  mimeType     String     @map("mime_type")
+  sizeBytes    BigInt     @map("size_bytes")
+  md5Hash      String?    @map("md5_hash")
+  storagePath  String     @map("storage_path")
+  status       FileStatus @default(UPLOADING)
+  parentId     String?    @map("parent_id")
+  userId       String     @map("user_id")
+  isDeleted    Boolean    @default(false) @map("is_deleted")
+  deletedAt    DateTime?  @map("deleted_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  user     User    @relation(fields: [userId], references: [id])
+  parent   File?   @relation("FileTree", fields: [parentId], references: [id])
+  children File[]  @relation("FileTree")
+  chunks   Chunk[]
+  shares   Share[]
+
+  @@index([userId, parentId])
+  @@index([userId, name])
+  @@index([isDeleted, deletedAt])
+  @@map("files")
+}
+
+model Chunk {
+  id          String   @id @default(uuid())
+  fileId      String   @map("file_id")
+  chunkIndex  Int      @map("chunk_index")
+  sizeBytes   Int      @map("size_bytes")
+  storagePath String   @map("storage_path")
+  isUploaded  Boolean  @default(false) @map("is_uploaded")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  file File @relation(fields: [fileId], references: [id])
+
+  @@unique([fileId, chunkIndex])
+  @@map("chunks")
+}
+
+model Share {
+  id          String    @id @default(uuid())
+  code        String    @unique
+  fileId      String    @map("file_id")
+  userId      String    @map("user_id")
+  password    String?
+  expireAt    DateTime? @map("expire_at")
+  maxAccesses Int?      @map("max_accesses")
+  accessCount Int       @default(0) @map("access_count")
+  isRevoked   Boolean   @default(false) @map("is_revoked")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  file File @relation(fields: [fileId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([code])
+  @@index([userId])
+  @@map("shares")
+}
