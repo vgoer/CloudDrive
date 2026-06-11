@@ -1,0 +1,54 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { WinstonModule } from 'nest-winston';
+import * as winston from 'winston';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['.env', '.env.local'],
+    }),
+    WinstonModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const isProduction = configService.get('NODE_ENV') === 'production';
+
+        return {
+          transports: [
+            new winston.transports.Console({
+              format: winston.format.combine(
+                winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+                winston.format.colorize({ all: !isProduction }),
+                winston.format.printf(({ timestamp, level, message, context, trace }) => {
+                  const ctx = context ? `[${context}]` : '';
+                  const trc = trace ? `\n${trace}` : '';
+                  return `${timestamp} ${level} ${ctx} ${message}${trc}`;
+                }),
+              ),
+            }),
+            ...(isProduction
+              ? [
+                  new winston.transports.File({
+                    filename: 'logs/error.log',
+                    level: 'error',
+                    format: winston.format.json(),
+                  }),
+                  new winston.transports.File({
+                    filename: 'logs/combined.log',
+                    format: winston.format.json(),
+                  }),
+                ]
+              : []),
+          ],
+        };
+      },
+    }),
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
