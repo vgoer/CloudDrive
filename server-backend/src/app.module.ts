@@ -3,7 +3,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { WinstonModule } from 'nest-winston';
 import * as winston from 'winston';
 import { DatabaseModule } from './infrastructure/database/database.module';
+import { StorageModule } from './infrastructure/storage/storage.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { FilesModule } from './modules/files/files.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
@@ -51,6 +53,8 @@ import { AppService } from './app.service';
       },
     }),
     AuthModule,
+    StorageModule,
+    FilesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
