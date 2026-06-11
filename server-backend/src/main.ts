@@ -1,9 +1,12 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
 import { AppModule } from './app.module';
+import { GlobalAuthGuard } from './modules/auth/guards/global-auth.guard';
+import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -20,6 +23,11 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api/v1');
 
+  const reflector = app.get(Reflector);
+
+  app.useGlobalGuards(new GlobalAuthGuard(reflector));
+  app.useGlobalInterceptors(new TransformInterceptor());
+  app.useGlobalFilters(new HttpExceptionFilter(logger));
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
