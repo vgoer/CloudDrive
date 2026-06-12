@@ -52,5 +52,5 @@ export function FileContextMenu({
     }
   };
 
-  return <span onContextMenu={handleContextMenu}>{children}</span>;
+  return <>{children}</>;
 }

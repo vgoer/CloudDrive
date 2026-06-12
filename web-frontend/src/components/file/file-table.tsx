@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FileItem } from '@/lib/api/files';
 import { StaggerContainer } from '@/components/animations/stagger-container';
-import { FileContextMenu } from './file-context-menu';
 import { cn } from '@/lib/utils';
 
 function formatFileSize(bytes: number): string {
@@ -81,18 +80,8 @@ export function FileTable({
         </thead>
         <StaggerContainer maxItems={20}>
           {files.map((file) => (
-            <FileContextMenu
-              key={file.id}
-              file={file}
-              onOpen={onOpen}
-              onPreview={onPreview}
-              onShare={onShare}
-              onRename={onRename}
-              onDelete={onDelete}
-              onDownload={onDownload}
-              onMove={onMove}
-            >
               <motion.tr
+                key={file.id}
                 variants={{
                   hidden: { opacity: 0, y: 16 },
                   visible: { opacity: 1, y: 0 },
@@ -123,7 +112,6 @@ export function FileTable({
                 </td>
                 <td className="px-4 py-3 text-gray-500">{formatDate(file.updatedAt)}</td>
               </motion.tr>
-            </FileContextMenu>
           ))}
         </StaggerContainer>
       </table>
