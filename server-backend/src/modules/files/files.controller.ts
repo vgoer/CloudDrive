@@ -47,12 +47,7 @@ export class FilesController {
     @Query('fileId') fileId: string,
     @Query('chunkIndex') chunkIndex: number,
   ) {
-    const data = await new Promise<Buffer>((resolve, reject) => {
-      const bufs: Buffer[] = [];
-      req.on('data', (chunk: Buffer) => bufs.push(chunk));
-      req.on('end', () => resolve(Buffer.concat(bufs)));
-      req.on('error', reject);
-    });
+    const data = Buffer.isBuffer(req.body) ? req.body : Buffer.from(req.body || '');
     await this.filesService.uploadChunk(fileId, userId, +chunkIndex, data);
     return { chunkIndex: +chunkIndex, uploaded: true };
   }
