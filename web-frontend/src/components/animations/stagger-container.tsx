@@ -14,18 +14,6 @@ const containerVariants: Variants = {
   },
 };
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: motionTokens.duration.normal,
-      ease: motionTokens.ease.default,
-    },
-  },
-};
-
 interface StaggerContainerProps {
   children: ReactNode;
   className?: string;
@@ -46,7 +34,20 @@ export function StaggerContainer({
     >
       {Array.isArray(children)
         ? children.slice(0, maxItems).map((child, index) => (
-            <motion.div key={index} variants={itemVariants}>
+            <motion.div
+              key={index}
+              variants={{
+                hidden: { opacity: 0, y: 16 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: {
+                    duration: motionTokens.duration.normal,
+                    ease: motionTokens.ease.default,
+                  },
+                },
+              }}
+            >
               {child}
             </motion.div>
           ))

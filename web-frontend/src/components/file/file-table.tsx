@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FileItem } from '@/lib/api/files';
-import { StaggerContainer } from '@/components/animations/stagger-container';
 import { cn } from '@/lib/utils';
 
 function formatFileSize(bytes: number): string {
@@ -78,7 +77,7 @@ export function FileTable({
             <th className="px-4 py-3 font-medium text-gray-600">修改时间</th>
           </tr>
         </thead>
-        <StaggerContainer maxItems={20}>
+        <tbody>
           {files.map((file) => (
               <motion.tr
                 key={file.id}
@@ -113,7 +112,7 @@ export function FileTable({
                 <td className="px-4 py-3 text-gray-500">{formatDate(file.updatedAt)}</td>
               </motion.tr>
           ))}
-        </StaggerContainer>
+        </tbody>
       </table>
     </div>
   );
