@@ -24,6 +24,8 @@ function formatDate(dateStr: string): string {
 interface FileTableProps {
   files: FileItem[];
   onOpen: (file: FileItem) => void;
+  onPreview?: (file: FileItem) => void;
+  onShare?: (file: FileItem) => void;
   onRename: (file: FileItem) => void;
   onDelete: (file: FileItem) => void;
   onDownload: (file: FileItem) => void;
@@ -35,6 +37,8 @@ interface FileTableProps {
 export function FileTable({
   files,
   onOpen,
+  onPreview,
+  onShare,
   onRename,
   onDelete,
   onDownload,
@@ -81,6 +85,8 @@ export function FileTable({
               key={file.id}
               file={file}
               onOpen={onOpen}
+              onPreview={onPreview}
+              onShare={onShare}
               onRename={onRename}
               onDelete={onDelete}
               onDownload={onDownload}

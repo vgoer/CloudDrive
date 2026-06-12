@@ -8,16 +8,19 @@ import { FileSearch } from '@/components/file/file-search';
 import { FolderTree } from '@/components/folder/folder-tree';
 import { UploadDropzone } from '@/components/upload/upload-dropzone';
 import { UploadProgress } from '@/components/upload/upload-progress';
+import { PreviewDialog } from '@/components/preview/preview-dialog';
 import { Breadcrumb } from '@/components/layout/breadcrumb';
 import { useFiles } from '@/hooks/use-files';
 import { deleteFile, renameFile, moveFile, getDownloadUrl, FileItem } from '@/lib/api/files';
 import { createFolder } from '@/lib/api/folders';
+import { createShare, getShareUrl } from '@/lib/api/shares';
 
 export default function FilesPage() {
   const [currentFolderId, setCurrentFolderId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showUpload, setShowUpload] = useState(false);
+  const [previewFile, setPreviewFile] = useState<FileItem | null>(null);
   const [breadcrumbPath, setBreadcrumbPath] = useState<{ id: string; name: string }[]>([]);
 
   const queryClient = useQueryClient();
@@ -83,6 +86,27 @@ export default function FilesPage() {
       else next.add(id);
       return next;
     });
+  }, []);
+
+  const handlePreview = useCallback((file: FileItem) => {
+    if (file.mimeType !== 'folder') setPreviewFile(file);
+  }, []);
+
+  const handleShare = useCallback(async (file: FileItem) => {
+    const password = window.prompt('设置提取码（留空无密码）:') || undefined;
+    const days = window.prompt('有效期天数（留空永久）:');
+    try {
+      const share = await createShare({
+        fileId: file.id,
+        password,
+        expireAt: days ? new Date(Date.now() + +days * 86400000).toISOString() : undefined,
+      });
+      const url = getShareUrl(share.code);
+      await navigator.clipboard.writeText(url);
+      alert(`分享链接已复制！\n${url}\n提取码: ${password || '无'}`);
+    } catch (e: any) {
+      alert(e.response?.data?.message || '创建分享失败');
+    }
   }, []);
 
   const handleBatchDelete = useCallback(async () => {
@@ -171,6 +195,8 @@ export default function FilesPage() {
             <FileTable
               files={files}
               onOpen={handleOpenFolder}
+              onPreview={handlePreview}
+              onShare={handleShare}
               onRename={handleRename}
               onDelete={handleDelete}
               onDownload={handleDownload}
@@ -183,6 +209,7 @@ export default function FilesPage() {
       </div>
 
       <UploadProgress />
+      <PreviewDialog file={previewFile} onClose={() => setPreviewFile(null)} />
     </PageTransition>
   );
 }
