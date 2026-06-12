@@ -34,6 +34,7 @@ function getRefreshToken(): string | null {
 }
 
 function setTokens(accessToken: string, refreshToken?: string) {
+  if (typeof window === 'undefined') return;
   localStorage.setItem('accessToken', accessToken);
   if (refreshToken) {
     localStorage.setItem('refreshToken', refreshToken);
