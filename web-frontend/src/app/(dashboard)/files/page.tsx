@@ -6,7 +6,7 @@ import { PageTransition } from '@/components/animations/page-transition';
 import { FileTable } from '@/components/file/file-table';
 import { FileSearch } from '@/components/file/file-search';
 import { FolderTree } from '@/components/folder/folder-tree';
-import { UploadDropzone } from '@/components/upload/upload-dropzone';
+import { UploadDialog } from '@/components/upload/upload-dialog';
 import { UploadProgress } from '@/components/upload/upload-progress';
 import { PreviewDialog } from '@/components/preview/preview-dialog';
 import { Breadcrumb } from '@/components/layout/breadcrumb';
@@ -19,7 +19,7 @@ export default function FilesPage() {
   const [currentFolderId, setCurrentFolderId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [showUpload, setShowUpload] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
   const [previewFile, setPreviewFile] = useState<FileItem | null>(null);
   const [breadcrumbPath, setBreadcrumbPath] = useState<{ id: string; name: string }[]>([]);
 
@@ -146,10 +146,11 @@ export default function FilesPage() {
             <div className="flex items-center gap-3">
               <FileSearch onSearch={setSearchQuery} />
               <button
-                onClick={() => setShowUpload(!showUpload)}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+                onClick={() => setUploadOpen(true)}
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors shadow-sm"
               >
-                {showUpload ? '关闭上传' : '上传文件'}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                上传文件
               </button>
             </div>
           </div>
@@ -170,19 +171,6 @@ export default function FilesPage() {
               >
                 取消选择
               </button>
-            </div>
-          )}
-
-          {/* Upload Area */}
-          {showUpload && (
-            <div className="mb-4">
-              <UploadDropzone
-                parentId={currentFolderId}
-                onComplete={() => {
-                  invalidateFiles();
-                  setShowUpload(false);
-                }}
-              />
             </div>
           )}
 
@@ -209,6 +197,12 @@ export default function FilesPage() {
       </div>
 
       <UploadProgress />
+      <UploadDialog
+        open={uploadOpen}
+        parentId={currentFolderId}
+        onClose={() => setUploadOpen(false)}
+        onComplete={() => { invalidateFiles(); }}
+      />
       <PreviewDialog file={previewFile} onClose={() => setPreviewFile(null)} />
     </PageTransition>
   );
