@@ -118,7 +118,7 @@ export class FilesService {
       userId,
       isDeleted: false,
       status: { not: FileStatus.UPLOADING },
-      parentId: parentId === undefined ? null : parentId,
+      parentId: parentId ?? null,
       ...(search && {
         name: { contains: search, mode: 'insensitive' },
       }),

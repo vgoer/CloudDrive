@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { motionTokens } from '@/lib/constants/motion-tokens';
 import { UploadDropzone } from './upload-dropzone';
@@ -12,13 +12,6 @@ interface UploadDialogProps {
   parentId: string | null;
   onClose: () => void;
   onComplete: () => void;
-}
-
-function formatSize(bytes: number) {
-  if (bytes === 0) return '0 B';
-  const u = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(1024));
-  return `${(bytes / 1024 ** i).toFixed(1)} ${u[i]}`;
 }
 
 export function UploadDialog({ open, parentId, onClose, onComplete }: UploadDialogProps) {
@@ -60,21 +53,20 @@ export function UploadDialog({ open, parentId, onClose, onComplete }: UploadDial
       )
     : 0;
 
-  if (!open) return null;
-
   return (
     <AnimatePresence>
-      <motion.div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={phase === 'select' ? onClose : undefined}
-      >
+      {open && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={phase === 'select' ? onClose : undefined}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: motionTokens.duration.normal, ease: motionTokens.ease.decelerate }}
           onClick={(e) => e.stopPropagation()}
           className="w-full max-w-xl rounded-2xl bg-white shadow-2xl"
@@ -168,6 +160,7 @@ export function UploadDialog({ open, parentId, onClose, onComplete }: UploadDial
           </div>
         </motion.div>
       </motion.div>
+      )}
     </AnimatePresence>
   );
 }

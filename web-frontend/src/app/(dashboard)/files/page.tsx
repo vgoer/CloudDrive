@@ -6,12 +6,13 @@ import { PageTransition } from '@/components/animations/page-transition';
 import { FileTable } from '@/components/file/file-table';
 import { FileSearch } from '@/components/file/file-search';
 import { FolderTree } from '@/components/folder/folder-tree';
+import { Icon } from '@/components/icons';
 import { UploadDialog } from '@/components/upload/upload-dialog';
 import { UploadProgress } from '@/components/upload/upload-progress';
 import { PreviewDialog } from '@/components/preview/preview-dialog';
 import { Breadcrumb } from '@/components/layout/breadcrumb';
 import { useFiles } from '@/hooks/use-files';
-import { deleteFile, renameFile, moveFile, downloadFileBlob, FileItem } from '@/lib/api/files';
+import { deleteFile, renameFile, moveFile, downloadFileBlob, batchDeleteFiles, FileItem } from '@/lib/api/files';
 import { createFolder } from '@/lib/api/folders';
 import { createShare, getShareUrl } from '@/lib/api/shares';
 
@@ -110,7 +111,6 @@ export default function FilesPage() {
   const handleBatchDelete = useCallback(async () => {
     if (selectedIds.size === 0) return;
     if (window.confirm(`确定删除选中的 ${selectedIds.size} 个文件吗？`)) {
-      const { batchDeleteFiles } = await import('@/lib/api/files');
       await batchDeleteFiles(Array.from(selectedIds));
       setSelectedIds(new Set());
       invalidateFiles();
@@ -147,7 +147,7 @@ export default function FilesPage() {
                 onClick={() => setUploadOpen(true)}
                 className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors shadow-sm"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <Icon name="upload" />
                 上传文件
               </button>
             </div>

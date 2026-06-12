@@ -1,6 +1,7 @@
 import { Controller, Get, Param, Query, Req, Res, StreamableFile } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
+import { parseRangeHeader } from '../../common/utils/range-parser';
 import { PreviewService } from './preview.service';
 import { Public } from '../../common/decorators/public.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -31,9 +32,7 @@ export class PreviewController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const range = req.headers.range
-      ? { start: parseInt(req.headers.range.replace('bytes=', '').split('-')[0], 10) }
-      : undefined;
+    const range = parseRangeHeader(req.headers.range);
     const { stream, mimeType, size } = await this.previewService.getVideoStream(userId, id, range);
     res.set({
       'Content-Type': mimeType,
@@ -62,9 +61,7 @@ export class PreviewController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const range = req.headers.range
-      ? { start: parseInt(req.headers.range.replace('bytes=', '').split('-')[0], 10) }
-      : undefined;
+    const range = parseRangeHeader(req.headers.range);
     const { stream, mimeType, size } = await this.previewService.getAudioStream(userId, id, range);
     res.set({ 'Content-Type': mimeType, 'Accept-Ranges': 'bytes' });
     if (range) { res.status(206); res.set('Content-Range', `bytes ${range.start}-${Number(size) - 1}/${size}`); }

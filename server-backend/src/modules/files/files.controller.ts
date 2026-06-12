@@ -1,20 +1,10 @@
 import {
-  Controller,
-  Post,
-  Get,
-  Patch,
-  Delete,
-  Param,
-  Query,
-  Body,
-  Req,
-  Res,
-  UploadedFile,
-  UseInterceptors,
+  Controller, Post, Get, Patch, Delete, Param, Query, Body, Req, Res,
   StreamableFile,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
+import { parseRangeHeader } from '../../common/utils/range-parser';
 import { FilesService } from './files.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
@@ -100,15 +90,7 @@ export class FilesController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const rangeHeader = req.headers.range;
-    let range: { start: number; end?: number } | undefined;
-
-    if (rangeHeader) {
-      const parts = rangeHeader.replace('bytes=', '').split('-');
-      range = { start: parseInt(parts[0], 10) };
-      if (parts[1]) range.end = parseInt(parts[1], 10);
-    }
-
+    const range = parseRangeHeader(req.headers.range);
     const { stream, file } = await this.filesService.downloadFile(id, userId, range);
     res.set({
       'Content-Type': file.mimeType,

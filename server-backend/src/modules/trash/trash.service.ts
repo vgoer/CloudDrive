@@ -53,12 +53,22 @@ export class TrashService {
     if (!file) throw new NotFoundException('文件不存在');
 
     // Delete from storage
-    try { await this.storage.delete(file.storagePath); } catch {}
+    try { await this.storage.delete(file.storagePath); } catch (err) {
+      this.logger.warn(`Storage cleanup failed for ${file.storagePath}`);
+    }
     // Delete chunks
     await this.prisma.chunk.deleteMany({ where: { fileId } });
     // Delete DB record
     await this.prisma.file.delete({ where: { id: fileId } });
     this.logger.log(`Permanently deleted: ${file.name}`);
+  }
+
+  private async cleanupStorage(files: { storagePath: string }[]): Promise<void> {
+    for (const f of files) {
+      try { await this.storage.delete(f.storagePath); } catch (err) {
+        this.logger.error(`Failed to delete storage: ${f.storagePath}`, err instanceof Error ? err.stack : undefined);
+      }
+    }
   }
 
   async empty(userId: string) {
@@ -72,12 +82,7 @@ export class TrashService {
     await this.prisma.chunk.deleteMany({ where: { fileId: { in: fileIds } } });
     // Then delete file records
     await this.prisma.file.deleteMany({ where: { userId, isDeleted: true } });
-    // Clean up storage (best effort — log errors but don't fail)
-    for (const f of files) {
-      try { await this.storage.delete(f.storagePath); } catch (err) {
-        this.logger.error(`Failed to delete storage: ${f.storagePath}`, err instanceof Error ? err.stack : undefined);
-      }
-    }
+    await this.cleanupStorage(files);
     this.logger.log(`Emptied trash for user ${userId}: ${files.length} files`);
   }
 
@@ -95,12 +100,7 @@ export class TrashService {
       where: { isDeleted: true, deletedAt: { lt: thirtyDaysAgo } },
     });
 
-    // Clean storage (best effort after DB cleanup)
-    for (const f of files) {
-      try { await this.storage.delete(f.storagePath); } catch (err) {
-        this.logger.error(`Auto-cleanup: failed to delete ${f.storagePath}`);
-      }
-    }
+    await this.cleanupStorage(files);
     this.logger.log(`Auto-cleanup: deleted ${result.count} expired files`);
   }
 }

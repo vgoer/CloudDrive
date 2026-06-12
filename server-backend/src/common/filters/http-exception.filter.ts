@@ -26,12 +26,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const exceptionResponse = exception.getResponse();
-      message =
-        typeof exceptionResponse === 'string'
-          ? exceptionResponse
-          : (exceptionResponse as { message?: string | string[] }).message?.toString() ||
-            exception.message;
-      errorCode = this.getErrorCode(status, message);
+      message = this.extractMessage(exception);
+      errorCode = this.getErrorCode(status);
     } else {
       status = HttpStatus.INTERNAL_SERVER_ERROR;
       message = 'Internal server error';
@@ -52,7 +48,17 @@ export class HttpExceptionFilter implements ExceptionFilter {
     });
   }
 
-  private getErrorCode(status: number, message: string): string {
+  private extractMessage(exception: HttpException): string {
+    const response = exception.getResponse();
+    if (typeof response === 'string') return response;
+    if (typeof response === 'object' && response !== null && 'message' in response) {
+      const msg = (response as { message?: string | string[] }).message;
+      return Array.isArray(msg) ? msg.join('; ') : (msg ?? exception.message);
+    }
+    return exception.message;
+  }
+
+  private getErrorCode(status: number): string {
     const errorCodeMap: Record<number, string> = {
       400: 'BAD_REQUEST',
       401: 'UNAUTHORIZED',

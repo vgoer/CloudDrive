@@ -1,16 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FileItem } from '@/lib/api/files';
-import { cn } from '@/lib/utils';
-
-function formatFileSize(bytes: number): string {
-  if (bytes === 0) return '-';
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(1024));
-  return `${(bytes / Math.pow(1024, i)).toFixed(i > 0 ? 1 : 0)} ${units[i]}`;
-}
+import { cn, formatFileSize } from '@/lib/utils';
+import { Icon } from '@/components/icons';
 
 function formatDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('zh-CN', {
@@ -115,39 +108,23 @@ export function FileTable({
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-1">
                     {file.mimeType !== 'folder' && onPreview && (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); onPreview(file); }}
-                        className="rounded p-1.5 text-gray-400 hover:bg-blue-50 hover:text-blue-600 transition-colors"
-                        title="预览"
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                      </button>
+                      <Action title="预览" color="hover:bg-blue-50 hover:text-blue-600" onClick={() => onPreview(file)}>
+                        <Icon name="eye" />
+                      </Action>
                     )}
                     {file.mimeType !== 'folder' && (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); onDownload(file); }}
-                        className="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
-                        title="下载"
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                      </button>
+                      <Action title="下载" color="hover:bg-gray-100 hover:text-gray-700" onClick={() => onDownload(file)}>
+                        <Icon name="download" />
+                      </Action>
                     )}
                     {file.mimeType !== 'folder' && onShare && (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); onShare(file); }}
-                        className="rounded p-1.5 text-gray-400 hover:bg-green-50 hover:text-green-600 transition-colors"
-                        title="分享"
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                      </button>
+                      <Action title="分享" color="hover:bg-green-50 hover:text-green-600" onClick={() => onShare(file)}>
+                        <Icon name="share" />
+                      </Action>
                     )}
-                    <button
-                      onClick={(e) => { e.stopPropagation(); onDelete(file); }}
-                      className="rounded p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 transition-colors"
-                      title="删除"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                    </button>
+                    <Action title="删除" color="hover:bg-red-50 hover:text-red-600" onClick={() => onDelete(file)}>
+                      <Icon name="trash" />
+                    </Action>
                   </div>
                 </td>
               </motion.tr>
@@ -155,5 +132,19 @@ export function FileTable({
         </tbody>
       </table>
     </div>
+  );
+}
+
+function Action({ title, color, onClick, children }: {
+  title: string; color: string; onClick: () => void; children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={(e) => { e.stopPropagation(); onClick(); }}
+      className={`rounded p-1.5 text-gray-400 ${color} transition-colors`}
+      title={title}
+    >
+      {children}
+    </button>
   );
 }

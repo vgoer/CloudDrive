@@ -46,7 +46,7 @@ function TreeNode({
           transition={{ duration: motionTokens.duration.fast }}
           className="text-xs"
         >
-          {hasChildren ? '▶' : '  '}
+          <span className="inline-flex w-3 text-xs">{hasChildren && '▶'}</span>
         </motion.span>
         <span>📁 {node.name}</span>
       </motion.button>
