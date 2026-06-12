@@ -7,6 +7,8 @@ import { StorageModule } from './infrastructure/storage/storage.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { FilesModule } from './modules/files/files.module';
 import { FoldersModule } from './modules/folders/folders.module';
+import { PreviewModule } from './modules/preview/preview.module';
+import { SharesModule } from './modules/shares/shares.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
@@ -57,6 +59,8 @@ import { AppService } from './app.service';
     StorageModule,
     FilesModule,
     FoldersModule,
+    PreviewModule,
+    SharesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
