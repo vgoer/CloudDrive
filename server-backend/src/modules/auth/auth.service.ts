@@ -102,9 +102,12 @@ export class AuthService {
     };
 
     const accessToken = this.jwtService.sign(payload);
-    const refreshToken = this.jwtService.sign(payload, {
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const refreshToken = (this.jwtService as any).sign(payload, {
+      secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
       expiresIn: '7d',
-    } as JwtSignOptions);
+    });
 
     return {
       accessToken,
