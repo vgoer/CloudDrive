@@ -24,7 +24,7 @@ export class FilesService {
         name: fileName,
         originalName: fileName,
         mimeType,
-        sizeBytes,
+        sizeBytes: BigInt(sizeBytes),
         storagePath: `${userId}/${Date.now()}_${fileName}`,
         status: FileStatus.UPLOADING,
         parentId: parentId || null,
@@ -84,7 +84,7 @@ export class FilesService {
       where: { id: fileId },
       data: {
         status: FileStatus.COMPLETED,
-        sizeBytes: file.chunks.reduce((sum, c) => sum + c.sizeBytes, 0),
+        sizeBytes: BigInt(file.chunks.reduce((sum, c) => sum + c.sizeBytes, 0)),
       },
     });
 
