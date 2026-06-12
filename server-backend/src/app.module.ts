@@ -9,6 +9,7 @@ import { FilesModule } from './modules/files/files.module';
 import { FoldersModule } from './modules/folders/folders.module';
 import { PreviewModule } from './modules/preview/preview.module';
 import { SharesModule } from './modules/shares/shares.module';
+import { TrashModule } from './modules/trash/trash.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
@@ -61,6 +62,7 @@ import { AppService } from './app.service';
     FoldersModule,
     PreviewModule,
     SharesModule,
+    TrashModule,
   ],
   controllers: [AppController],
   providers: [AppService],
