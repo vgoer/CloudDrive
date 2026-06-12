@@ -25,6 +25,8 @@
     "swagger": "echo 'Swagger docs available at http://localhost:8080/api-docs'"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1067.0",
+    "@aws-sdk/lib-storage": "^3.1067.0",
     "@nestjs/bullmq": "^11.0.4",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.4",
