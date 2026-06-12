@@ -16,6 +16,10 @@ export class FilesService {
   ) {}
 
   async initUpload(userId: string, fileName: string, mimeType: string, sizeBytes: number, parentId?: string) {
+    const maxFileSize = this.configService.get<number>('UPLOAD_MAX_SIZE', 10 * 1024 * 1024 * 1024); // 10GB
+    if (sizeBytes > maxFileSize) {
+      throw new BadRequestException(`File exceeds maximum size of ${(maxFileSize / (1024 * 1024 * 1024)).toFixed(0)} GB`);
+    }
     const chunkSize = this.configService.get<number>('UPLOAD_CHUNK_SIZE', 5 * 1024 * 1024);
     const totalChunks = Math.ceil(sizeBytes / chunkSize);
 
@@ -107,6 +111,8 @@ export class FilesService {
     sortOrder?: 'asc' | 'desc';
   }) {
     const { userId, parentId, search, page = 1, pageSize = 20, sortBy = 'createdAt', sortOrder = 'desc' } = params;
+    const ALLOWED_SORTS = ['name', 'sizeBytes', 'createdAt', 'updatedAt', 'mimeType'];
+    const sortColumn = ALLOWED_SORTS.includes(sortBy) ? sortBy : 'createdAt';
 
     const where: Prisma.FileWhereInput = {
       userId,
@@ -121,7 +127,7 @@ export class FilesService {
     const [items, total] = await Promise.all([
       this.prisma.file.findMany({
         where,
-        orderBy: { [sortBy]: sortOrder },
+        orderBy: { [sortColumn]: sortOrder },
         skip: (page - 1) * pageSize,
         take: pageSize,
         select: {
@@ -149,7 +155,7 @@ export class FilesService {
 
   async getFile(fileId: string, userId: string) {
     const file = await this.prisma.file.findFirst({
-      where: { id: fileId, userId, isDeleted: false },
+      where: { id: fileId, userId, isDeleted: false, status: { not: FileStatus.UPLOADING } },
     });
     if (!file) throw new NotFoundException('文件不存在');
     return file;

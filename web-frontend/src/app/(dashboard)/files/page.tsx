@@ -11,7 +11,7 @@ import { UploadProgress } from '@/components/upload/upload-progress';
 import { PreviewDialog } from '@/components/preview/preview-dialog';
 import { Breadcrumb } from '@/components/layout/breadcrumb';
 import { useFiles } from '@/hooks/use-files';
-import { deleteFile, renameFile, moveFile, getDownloadUrl, FileItem } from '@/lib/api/files';
+import { deleteFile, renameFile, moveFile, downloadFileBlob, FileItem } from '@/lib/api/files';
 import { createFolder } from '@/lib/api/folders';
 import { createShare, getShareUrl } from '@/lib/api/shares';
 
@@ -41,11 +41,13 @@ export default function FilesPage() {
       setCurrentFolderId(null);
       setBreadcrumbPath([]);
     } else {
-      const index = breadcrumbPath.findIndex((item) => item.id === folderId);
-      setBreadcrumbPath(breadcrumbPath.slice(0, index + 1));
+      setBreadcrumbPath((prev) => {
+        const index = prev.findIndex((item) => item.id === folderId);
+        return prev.slice(0, index + 1);
+      });
       setCurrentFolderId(folderId);
     }
-  }, [breadcrumbPath]);
+  }, []);
 
   const handleRename = useCallback(async (file: FileItem) => {
     const newName = window.prompt('输入新名称:', file.name);
@@ -63,11 +65,7 @@ export default function FilesPage() {
   }, [invalidateFiles]);
 
   const handleDownload = useCallback((file: FileItem) => {
-    const url = getDownloadUrl(file.id);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = file.name;
-    a.click();
+    downloadFileBlob(file.id, file.name).catch(() => alert('下载失败'));
   }, []);
 
   const handleCreateFolder = useCallback(async () => {
@@ -188,7 +186,6 @@ export default function FilesPage() {
               onRename={handleRename}
               onDelete={handleDelete}
               onDownload={handleDownload}
-              onMove={() => {}}
               selectedIds={selectedIds}
               onToggleSelect={toggleSelect}
             />

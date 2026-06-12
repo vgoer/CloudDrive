@@ -27,7 +27,6 @@ interface FileTableProps {
   onRename: (file: FileItem) => void;
   onDelete: (file: FileItem) => void;
   onDownload: (file: FileItem) => void;
-  onMove: (file: FileItem) => void;
   selectedIds: Set<string>;
   onToggleSelect: (id: string) => void;
 }
@@ -40,7 +39,6 @@ export function FileTable({
   onRename,
   onDelete,
   onDownload,
-  onMove,
   selectedIds,
   onToggleSelect,
 }: FileTableProps) {

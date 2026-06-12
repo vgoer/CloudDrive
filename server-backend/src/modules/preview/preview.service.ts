@@ -59,6 +59,12 @@ export class PreviewService {
   async getDocumentHtml(userId: string, fileId: string): Promise<string> {
     const file = await this.getFile(userId, fileId);
     const text = await this.getTextContent(userId, fileId);
-    return `<html><body><pre>${text}</pre></body></html>`;
+    const escaped = text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+    return `<html><body><pre>${escaped}</pre></body></html>`;
   }
 }

@@ -104,6 +104,8 @@ apiClient.interceptors.response.use(
         onTokenRefreshed(accessToken);
         return apiClient(originalRequest);
       } catch {
+        refreshSubscribers.forEach((cb) => cb(''));
+        refreshSubscribers = [];
         clearTokens();
         return Promise.reject(error);
       } finally {

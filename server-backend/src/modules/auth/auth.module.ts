@@ -16,9 +16,11 @@ import { UsersModule } from '../users/users.module';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
+        const secret = configService.get<string>('JWT_ACCESS_SECRET');
+        if (!secret) throw new Error('FATAL: JWT_ACCESS_SECRET is not configured');
         const expiresIn = configService.get<string>('JWT_ACCESS_EXPIRES_IN', '15m')!;
         return {
-          secret: configService.get<string>('JWT_ACCESS_SECRET'),
+          secret,
           signOptions: { expiresIn: expiresIn as '15m' },
         };
       },

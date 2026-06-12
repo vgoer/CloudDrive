@@ -66,10 +66,18 @@ export class TrashService {
       where: { userId, isDeleted: true },
       select: { id: true, storagePath: true },
     });
-    for (const f of files) {
-      try { await this.storage.delete(f.storagePath); } catch {}
-    }
+
+    // Delete chunk records first to avoid orphans
+    const fileIds = files.map((f) => f.id);
+    await this.prisma.chunk.deleteMany({ where: { fileId: { in: fileIds } } });
+    // Then delete file records
     await this.prisma.file.deleteMany({ where: { userId, isDeleted: true } });
+    // Clean up storage (best effort — log errors but don't fail)
+    for (const f of files) {
+      try { await this.storage.delete(f.storagePath); } catch (err) {
+        this.logger.error(`Failed to delete storage: ${f.storagePath}`, err instanceof Error ? err.stack : undefined);
+      }
+    }
     this.logger.log(`Emptied trash for user ${userId}: ${files.length} files`);
   }
 
@@ -79,12 +87,20 @@ export class TrashService {
       where: { isDeleted: true, deletedAt: { lt: thirtyDaysAgo } },
       select: { id: true, storagePath: true },
     });
-    for (const f of files) {
-      try { await this.storage.delete(f.storagePath); } catch {}
-    }
+
+    const fileIds = files.map((f) => f.id);
+    // Delete chunks first, then files from DB
+    await this.prisma.chunk.deleteMany({ where: { fileId: { in: fileIds } } });
     const result = await this.prisma.file.deleteMany({
       where: { isDeleted: true, deletedAt: { lt: thirtyDaysAgo } },
     });
+
+    // Clean storage (best effort after DB cleanup)
+    for (const f of files) {
+      try { await this.storage.delete(f.storagePath); } catch (err) {
+        this.logger.error(`Auto-cleanup: failed to delete ${f.storagePath}`);
+      }
+    }
     this.logger.log(`Auto-cleanup: deleted ${result.count} expired files`);
   }
 }

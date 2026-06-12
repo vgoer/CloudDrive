@@ -79,6 +79,20 @@ export async function batchDeleteFiles(fileIds: string[]) {
 
 export function getDownloadUrl(fileId: string): string {
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api/v1';
+  return `${baseUrl}/files/${fileId}/download`;
+}
+
+export async function downloadFileBlob(fileId: string, fileName: string) {
   const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
-  return `${baseUrl}/files/${fileId}/download?token=${token}`;
+  const res = await fetch(getDownloadUrl(fileId), {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error('Download failed');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
 }

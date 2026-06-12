@@ -10,7 +10,7 @@ export class SharesService {
   constructor(private readonly prisma: PrismaService) {}
 
   private generateCode(): string {
-    return crypto.randomBytes(4).toString('hex');
+    return crypto.randomBytes(8).toString('hex'); // 16 hex chars, ~4 billion squared entropy
   }
 
   async create(
@@ -70,15 +70,24 @@ export class SharesService {
     }
 
     if (share.password) {
-      if (!password) return { needPassword: true, file: { name: share.file.name, mimeType: share.file.mimeType, sizeBytes: share.file.sizeBytes } };
+      if (!password) return { needPassword: true, file: { name: share.file.name, mimeType: share.file.mimeType, sizeBytes: Number(share.file.sizeBytes) } };
       const valid = await bcrypt.compare(password, share.password);
       if (!valid) throw new ForbiddenException('提取码错误');
     }
 
-    await this.prisma.share.update({
-      where: { id: share.id },
-      data: { accessCount: { increment: 1 } },
-    });
+    // Atomic access count increment with maxAccesses check
+    if (share.maxAccesses) {
+      const updated = await this.prisma.share.updateMany({
+        where: { id: share.id, accessCount: { lt: share.maxAccesses } },
+        data: { accessCount: { increment: 1 } },
+      });
+      if (updated.count === 0) throw new ForbiddenException('分享访问次数已达上限');
+    } else {
+      await this.prisma.share.update({
+        where: { id: share.id },
+        data: { accessCount: { increment: 1 } },
+      });
+    }
 
     return {
       needPassword: false,
