@@ -75,6 +75,7 @@ export function FileTable({
             <th className="px-4 py-3 font-medium text-gray-600">名称</th>
             <th className="px-4 py-3 font-medium text-gray-600">大小</th>
             <th className="px-4 py-3 font-medium text-gray-600">修改时间</th>
+            <th className="px-4 py-3 text-right font-medium text-gray-600">操作</th>
           </tr>
         </thead>
         <tbody>
@@ -89,7 +90,10 @@ export function FileTable({
                   'border-t hover:bg-gray-50 cursor-pointer transition-colors',
                   selectedIds.has(file.id) && 'bg-blue-50',
                 )}
-                onDoubleClick={() => file.mimeType === 'folder' && onOpen(file)}
+                onDoubleClick={() => {
+                  if (file.mimeType === 'folder') onOpen(file);
+                  else onPreview?.(file);
+                }}
               >
                 <td className="px-4 py-3">
                   <input
@@ -110,6 +114,44 @@ export function FileTable({
                   {file.mimeType === 'folder' ? '-' : formatFileSize(file.sizeBytes)}
                 </td>
                 <td className="px-4 py-3 text-gray-500">{formatDate(file.updatedAt)}</td>
+                <td className="px-4 py-3 text-right">
+                  <div className="flex items-center justify-end gap-1">
+                    {file.mimeType !== 'folder' && onPreview && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); onPreview(file); }}
+                        className="rounded p-1.5 text-gray-400 hover:bg-blue-50 hover:text-blue-600 transition-colors"
+                        title="预览"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                    )}
+                    {file.mimeType !== 'folder' && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); onDownload(file); }}
+                        className="rounded p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+                        title="下载"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                      </button>
+                    )}
+                    {file.mimeType !== 'folder' && onShare && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); onShare(file); }}
+                        className="rounded p-1.5 text-gray-400 hover:bg-green-50 hover:text-green-600 transition-colors"
+                        title="分享"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                      </button>
+                    )}
+                    <button
+                      onClick={(e) => { e.stopPropagation(); onDelete(file); }}
+                      className="rounded p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                      title="删除"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                </td>
               </motion.tr>
           ))}
         </tbody>
