@@ -44,17 +44,17 @@ export class FilesController {
   async uploadChunk(
     @CurrentUser('id') userId: string,
     @Req() req: Request,
-    @Body() body: { fileId: string; chunkIndex: number },
+    @Query('fileId') fileId: string,
+    @Query('chunkIndex') chunkIndex: number,
   ) {
-    const chunks: Buffer[] = [];
-    for await (const chunk of req) {
-      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-    }
-    // Parse the binary body as the chunk data
-    // For multipart, we'd use FileInterceptor; for raw binary, parse manually
-    const data = Buffer.concat(chunks);
-    await this.filesService.uploadChunk(body.fileId, userId, body.chunkIndex, data);
-    return { chunkIndex: body.chunkIndex, uploaded: true };
+    const data = await new Promise<Buffer>((resolve, reject) => {
+      const bufs: Buffer[] = [];
+      req.on('data', (chunk: Buffer) => bufs.push(chunk));
+      req.on('end', () => resolve(Buffer.concat(bufs)));
+      req.on('error', reject);
+    });
+    await this.filesService.uploadChunk(fileId, userId, +chunkIndex, data);
+    return { chunkIndex: +chunkIndex, uploaded: true };
   }
 
   @Post('upload/complete')

@@ -3,6 +3,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
+import * as express from 'express';
 import { AppModule } from './app.module';
 import { GlobalAuthGuard } from './modules/auth/guards/global-auth.guard';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
@@ -15,6 +16,9 @@ async function bootstrap() {
   const logger = app.get(WINSTON_MODULE_NEST_PROVIDER);
 
   app.useLogger(logger);
+
+  // Raw body parser for chunk upload (before JSON parser)
+  app.use(express.raw({ type: 'application/octet-stream', limit: '10mb' }));
 
   app.enableCors({
     origin: configService.get<string>('CORS_ORIGIN', 'http://localhost:3000'),
